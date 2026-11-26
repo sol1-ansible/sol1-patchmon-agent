@@ -12,17 +12,26 @@
     rm -f /tmp/patchmon_install.sh
   when: not patchmon_config.stat.exists
 
-- name: Configure agent integrations in /etc/patchmon/config.yml
-  ansible.builtin.blockinfile:
-    path: /etc/patchmon/config.yml
-    marker: "# {mark} ANSIBLE MANAGED INTEGRATIONS"
-    block: |
+- name: Slurp current PatchMon configuration
+  ansible.builtin.slurp:
+    src: /etc/patchmon/config.yml
+  register: patchmon_config_raw
+
+- name: Write merged PatchMon configuration
+  ansible.builtin.copy:
+    dest: /etc/patchmon/config.yml
+    content: "{{ (patchmon_config_raw.content | b64decode | from_yaml) | combine(_patchmon_integrations, recursive=True) | to_nice_yaml(indent=4) }}"
+    owner: root
+    group: root
+    mode: '0644'
+  vars:
+    _patchmon_integrations:
       integrations:
-        docker: {{ patchmon_docker_enabled | bool | lower }}
         compliance:
-          enabled: {{ patchmon_compliance_mode | to_json }}
-          openscap_enabled: {{ patchmon_openscap_enabled | bool | lower }}
-          docker_bench_enabled: {{ patchmon_docker_bench_enabled | bool | lower }}
-        ssh-proxy-enabled: {{ patchmon_ssh_proxy_enabled | bool | lower }}
-        rdp-proxy-enabled: {{ patchmon_rdp_proxy_enabled | bool | lower }}
+          docker_bench_enabled: "{{ patchmon_docker_bench_enabled | bool }}"
+          enabled: "{{ patchmon_compliance_mode }}"
+          openscap_enabled: "{{ patchmon_openscap_enabled | bool }}"
+        docker: "{{ patchmon_docker_enabled | bool }}"
+        rdp-proxy-enabled: "{{ patchmon_rdp_proxy_enabled | bool }}"
+        ssh-proxy-enabled: "{{ patchmon_ssh_proxy_enabled | bool }}"
   notify: Restart PatchMon Agent
