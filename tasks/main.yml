@@ -4,12 +4,23 @@
     path: /etc/patchmon/config.yml
   register: patchmon_config
 
-- name: Download and execute PatchMon auto-enrollment script
-  ansible.builtin.shell: |
-    curl -sSL "{{ patchmon_url }}/api/v1/auto-enrollment/script?type=direct-host&token_key={{ patchmon_token_key }}&token_secret={{ patchmon_token_secret }}" -o /tmp/patchmon_install.sh
-    chmod 0700 /tmp/patchmon_install.sh
-    FRIENDLY_NAME="{{ patchmon_friendly_name }}" /tmp/patchmon_install.sh
-    rm -f /tmp/patchmon_install.sh
+- name: Download PatchMon auto-enrollment script
+  ansible.builtin.get_url:
+    url: "{{ patchmon_url }}/api/v1/auto-enrollment/script?type=direct-host&token_key={{ patchmon_token_key }}&token_secret={{ patchmon_token_secret }}"
+    dest: /tmp/patchmon_install.sh
+    mode: '0700'
+  when: not patchmon_config.stat.exists
+
+- name: Run PatchMon auto-enrollment script
+  ansible.builtin.shell: /tmp/patchmon_install.sh
+  environment:
+    FRIENDLY_NAME: "{{ patchmon_friendly_name }}"
+  when: not patchmon_config.stat.exists
+
+- name: Remove PatchMon auto-enrollment script
+  ansible.builtin.file:
+    path: /tmp/patchmon_install.sh
+    state: absent
   when: not patchmon_config.stat.exists
 
 - name: Slurp current PatchMon configuration
