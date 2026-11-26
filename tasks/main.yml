@@ -1,4 +1,18 @@
 ---
+- name: Debug Variables
+  ansible.builtin.debug:
+    msg:
+      patchmon_url: "{{ patchmon_url }}"
+      patchmon_friendly_name: "{{ patchmon_friendly_name }}"
+      patchmon_token_key: "{{ patchmon_token_key }}"
+      patchmon_token_secret: "{{ 'set' if patchmon_token_secret | default('') | length > 0 else 'empty' }}"
+      patchmon_docker_enabled: "{{ patchmon_docker_enabled }}"
+      patchmon_compliance_mode: "{{ patchmon_compliance_mode }}"
+      patchmon_openscap_enabled: "{{ patchmon_openscap_enabled }}"
+      patchmon_docker_bench_enabled: "{{ patchmon_docker_bench_enabled }}"
+      patchmon_ssh_proxy_enabled: "{{ patchmon_ssh_proxy_enabled }}"
+      patchmon_rdp_proxy_enabled: "{{ patchmon_rdp_proxy_enabled }}"
+
 - name: Check if PatchMon agent configuration exists
   ansible.builtin.stat:
     path: /etc/patchmon/config.yml
