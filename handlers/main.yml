@@ -1,0 +1,5 @@
+---
+- name: Restart PatchMon Agent
+  ansible.builtin.systemd:
+    name: patchmon-agent
+    state: restarted

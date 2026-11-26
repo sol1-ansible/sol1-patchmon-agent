@@ -1,0 +1,8 @@
+---
+patchmon_friendly_name: "{{ inventory_hostname }}"
+patchmon_docker_enabled: false
+patchmon_compliance_mode: "on-demand"
+patchmon_openscap_enabled: true
+patchmon_docker_bench_enabled: false
+patchmon_ssh_proxy_enabled: false
+patchmon_rdp_proxy_enabled: false

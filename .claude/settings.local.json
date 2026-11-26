@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"d:\\\\repos\\\\sol1-ansible\\\\sol1-patchmon-agent\" -Recurse)",
+      "Bash(Select-Object FullName)"
+    ]
+  }
+}

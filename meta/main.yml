@@ -1,0 +1,21 @@
+---
+galaxy_info:
+  role_name: sol1_patchmon_agent
+  author: sol1
+  description: Deploys and configures the PatchMon agent
+  min_ansible_version: "2.10"
+  platforms:
+    - name: EL
+      versions:
+        - "8"
+        - "9"
+    - name: Ubuntu
+      versions:
+        - focal
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bullseye
+        - bookworm
+dependencies: []

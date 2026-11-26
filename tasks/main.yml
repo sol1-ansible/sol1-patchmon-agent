@@ -1,0 +1,28 @@
+---
+- name: Check if PatchMon agent configuration exists
+  ansible.builtin.stat:
+    path: /etc/patchmon/config.yml
+  register: patchmon_config
+
+- name: Download and execute PatchMon auto-enrollment script
+  ansible.builtin.shell: |
+    curl -sSL "{{ patchmon_url }}/api/v1/auto-enrollment/script?type=direct-host&token_key={{ patchmon_token_key }}&token_secret={{ patchmon_token_secret }}" -o /tmp/patchmon_install.sh
+    chmod 0700 /tmp/patchmon_install.sh
+    FRIENDLY_NAME="{{ patchmon_friendly_name }}" /tmp/patchmon_install.sh
+    rm -f /tmp/patchmon_install.sh
+  when: not patchmon_config.stat.exists
+
+- name: Configure agent integrations in /etc/patchmon/config.yml
+  ansible.builtin.blockinfile:
+    path: /etc/patchmon/config.yml
+    marker: "# {mark} ANSIBLE MANAGED INTEGRATIONS"
+    block: |
+      integrations:
+        docker: {{ patchmon_docker_enabled | bool | lower }}
+        compliance:
+          enabled: {{ patchmon_compliance_mode | to_json }}
+          openscap_enabled: {{ patchmon_openscap_enabled | bool | lower }}
+          docker_bench_enabled: {{ patchmon_docker_bench_enabled | bool | lower }}
+        ssh-proxy-enabled: {{ patchmon_ssh_proxy_enabled | bool | lower }}
+        rdp-proxy-enabled: {{ patchmon_rdp_proxy_enabled | bool | lower }}
+  notify: Restart PatchMon Agent
